@@ -3,7 +3,7 @@
 # tasks file for server
 - name: add apt repository for php
   ansible.builtin.apt_repository:
-    name: ppa:ondrej/php
+    repo: ppa:ondrej/php
     state: present
 
 - name: NodeSource repo
