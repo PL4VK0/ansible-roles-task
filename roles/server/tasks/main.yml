@@ -72,7 +72,7 @@
   ansible.builtin.shell:
     cmd: |
       npm install
-      npm build
+      npm run build
     chdir: "{{ app_dir }}"
 
 - name: artisan stuff
