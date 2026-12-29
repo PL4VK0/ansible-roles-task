@@ -1,1 +1,12 @@
 ---
+- name: db
+  hosts: db
+  become: true
+  roles:
+    - role: db
+
+- name: server
+  hosts: server
+  become: true
+  roles:
+    - role: server

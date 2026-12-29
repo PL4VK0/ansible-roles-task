@@ -1,0 +1,35 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for db
+- name: install postgresql
+  ansible.builtin.apt:
+    name: postgresql
+    state: present
+    update_cache: true
+
+- name: enable postgresql
+  ansible.builtin.service:
+    name: postgresql
+    state: enabled
+
+# i am not sure if i should be logging in as root or as postgresql, but i decided to keep it as the previous task
+- name: root variables
+  ansible.builtin.set_fact:
+    login_user: "root"
+    root_pass: lookup('community.general.random_string')
+
+- name: create database
+  community.postgresql.postgresql_db:
+    name: "{{ db_name }}"
+    encoding: UTF-8
+    login_host: "{{ db_host }}"
+    login_user: "{{ login_user }}"
+    login_password: "{{ root_pass }}"
+
+- name: create db user
+  community.postgresql.postgresql_user:
+    name: "{{ db_user }}"
+    login_db: "{{ db_name }}"
+    password: "{{ db_pass }}"
+    login_user: "{{ login_user }}"
+    login_password: "{{ root_pass }}"

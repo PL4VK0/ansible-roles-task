@@ -1,0 +1,85 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for server
+- name: add apt repository for php
+  ansible.builtin.apt_repository:
+    name: ppa:ondrej/php
+    state: present
+
+- name: NodeSource repo
+  ansible.builtin.shell: curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+
+- name: install apache2, php, composer, dependencies
+  ansible.builtin.apt:
+    name:
+      - apache2
+      - nodejs
+      - composer
+      - php{{ php_version }}
+      - libapache2-mod-php{{ php_version }}
+
+- name: mkdir for app
+  ansible.builtin.file:
+    name: "{{ app_dir }}"
+    state: directory
+
+- name: mkdir for laravel repo
+  ansible.builtin.file:
+    name: ./laravel
+    state: directory
+
+- name: template app conf
+  ansible.builtin.template:
+    src: app.conf.j2
+    dest: "{{ app_dir }}/.env"
+
+- name: clone git repo
+  ansible.builtin.git:
+    repo: "{{ laravel_git_repo }}"
+    clone: true
+    dest: ./laravel
+
+- name: copy laravel stuff to app_dir
+  ansible.builtin.copy:
+    src: ./laravel/
+    dest: "{{ app_dir }}"
+    remote_src: true
+
+- name: composer install
+  ansible.builtin.shell:
+    cmd: composer install
+    chdir: "{{ app_dir }}"
+
+- name: npm install, build
+  community.general.npm:
+    path: "{{ app_dir }}"
+
+- name: artisan stuff
+  ansible.builtin.shell:
+    cmd: |
+      php artisan key:generate
+      php artisan migrate 
+    chdir: "{{ app_dir }}"
+
+- name: www-data permissions
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    owner: "www-data"
+    mode: 0755
+    group: "www-data"
+    recurse: true
+
+- name: apache mod
+  community.general.apache2_module:
+    state: present
+    name: rewrite
+
+- name: template for apache2 conf
+  ansible.builtin.template:
+    src: apache2.conf.j2
+    dest: /etc/apache2/sites-available/app.conf
+
+- name: a2ensite
+  ansible.builtin.shell:
+    cmd: a2ensite app
+  notify: restart apache2
