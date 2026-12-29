@@ -9,14 +9,21 @@
 - name: NodeSource repo
   ansible.builtin.shell: curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 
-- name: install apache2, php, composer, dependencies
+- name: install apache2, php, dependencies
   ansible.builtin.apt:
     name:
       - apache2
       - nodejs
-      - composer
       - php{{ php_version }}
       - libapache2-mod-php{{ php_version }}
+
+- name: install composer
+  ansible.builtin.shell: |
+    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+    php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+    php -r "unlink('composer-setup.php');"
+  args:
+    creates: /usr/local/bin/composer
 
 - name: mkdir for app
   ansible.builtin.file:
