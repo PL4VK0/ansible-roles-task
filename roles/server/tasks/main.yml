@@ -69,8 +69,11 @@
     COMPOSER_ALLOW_SUPERUSER: "1"
 
 - name: npm install, build
-  community.general.npm:
-    path: "{{ app_dir }}"
+  ansible.builtin.shell:
+    cmd: |
+      npm install
+      npm build
+    chdir: "{{ app_dir }}"
 
 - name: artisan stuff
   ansible.builtin.shell:
