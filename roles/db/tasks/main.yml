@@ -10,7 +10,8 @@
 - name: enable postgresql
   ansible.builtin.service:
     name: postgresql
-    state: enabled
+    state: started
+    enabled: true
 
 # i am not sure if i should be logging in as root or as postgresql, but i decided to keep it as the previous task
 - name: root variables
