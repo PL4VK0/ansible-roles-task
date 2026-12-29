@@ -56,6 +56,8 @@
   ansible.builtin.shell:
     cmd: composer install
     chdir: "{{ app_dir }}"
+  environment:
+    COMPOSER_ALLOW_SUPERUSER: "1"
 
 - name: npm install, build
   community.general.npm:
