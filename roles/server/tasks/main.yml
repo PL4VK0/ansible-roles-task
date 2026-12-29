@@ -75,8 +75,8 @@
 - name: artisan stuff
   ansible.builtin.shell:
     cmd: |
-      php artisan key:generate
-      php artisan migrate 
+      php artisan key:generate --force
+      php artisan migrate --force
     chdir: "{{ app_dir }}"
 
 - name: www-data permissions
